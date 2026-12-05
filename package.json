@@ -1,0 +1,11 @@
+{
+  "name": "moyin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "墨印 · 一字山河：输入一个名字，长出一片只属于它的山水（生成式水墨长卷）",
+  "scripts": {
+    "test": "node test/core.test.js",
+    "shoot": "node scripts/shoot.mjs"
+  },
+  "license": "UNLICENSED"
+}
