@@ -28,7 +28,7 @@
   }
 
   MY.scene = {
-    /** 三组候选风格，供 ?preset=A|B|C 切换；参数含义见 mountains.defaults。 */
+    /** 三组风格，?preset=A|B|C 切换；C 浓墨高远为定稿默认，A 为底层基准。参数含义见 mountains.defaults。 */
     presets: {
       A: { label: '基准' },
       B: { label: '淡墨平远', sharpness: 0.85, inkFar: 0.16, inkNear: 0.74, massif: 1.5, ampMid: 0.46, strokes: 0.7, trees: 0.8 },

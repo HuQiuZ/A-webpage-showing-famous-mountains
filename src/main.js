@@ -29,7 +29,7 @@
       try { return decodeURIComponent(m[1]); } catch (e) { /* 编码损坏就退回默认 */ }
     }
     var q = query.get('seed');
-    return q == null ? '墨印' : q;
+    return q == null ? '聚山墨影' : q;
   }
 
   function writeName(name) {
@@ -43,9 +43,9 @@
     return a === b ? a : a + b;
   }
 
-  /** 风格预设（?preset=A|B|C），再叠加开发期的逐项覆盖（?p=参数:值,参数:值），后者用来做对照实验。 */
+  /** 风格预设：默认 C 浓墨高远（定稿），?preset=A|B 可切回对照；再叠加逐项覆盖（?p=参数:值,参数:值）做对照实验。 */
   function presetParams() {
-    var out = {}, key = query.get('preset'), p = key && MY.scene.presets[key], k;
+    var out = {}, key = query.get('preset') || 'C', p = MY.scene.presets[key], k;
     if (p) for (k in p) out[k] = p[k];
     var extra = query.get('p');
     if (extra) {
@@ -136,7 +136,7 @@
   }
 
   function setName(name) {
-    name = String(name == null ? '' : name).trim().slice(0, 12) || '墨印';
+    name = String(name == null ? '' : name).trim().slice(0, 12) || '聚山墨影';
     if (name === state.name) { build('replay'); return; }
     state.name = name;
     writeName(name);
