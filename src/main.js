@@ -77,7 +77,7 @@
     canvas.height = Math.round(f.H * f.scale);
     var t0 = performance.now();
     state.scene = MY.scene.create({ width: f.W, height: f.H, seedName: state.name, params: presetParams(), layerScale: Math.min(f.scale, 1.25) });
-    state.wind = MY.wind.create(MY.rng.fromName(state.name + ':wind'), f.W < 700 ? 48 : 96);
+    state.wind = MY.wind.create(MY.rng.fromName(state.name + ':wind'), f.W < 700 ? 12 : 22);
     dev.buildMs = state.buildMs = performance.now() - t0;
     state.start = performance.now();
     state.last = 0;

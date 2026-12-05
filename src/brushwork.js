@@ -104,7 +104,7 @@
       g.addColorStop(0, rgba(spec.color, aTop));
       g.addColorStop(1, rgba(spec.color, aTop * params.inkFloor));
       bctx.fillStyle = g;
-      bctx.fillRect(x, yTop - 0.6, prof.step, H - yTop + 1.2);
+      bctx.fillRect(x, yTop - 4, prof.step, H - yTop + 5);
     }
   }
 
@@ -359,9 +359,13 @@
     var path = ridgePath(prof, W, H);
     var body = canvasOf(W, H), bctx = body.getContext('2d');
     var textured = spec.depth >= params.textureFrom;
+    // 先裁到山脊路径再染色：裁剪边缘自带抗锯齿，逐列拼出来的山脊就不会是一级级台阶
+    bctx.save();
+    bctx.clip(path);
     wash(bctx, spec, prof, n, W, H, params);
     granulate(bctx, W, H, params);
     if (textured) strokes(bctx, spec, prof, n, W, H, params, random);
+    bctx.restore();
     var soft = lerp(1, 0.3, spec.depth);
     drawSoft(ctx, body, lerp(params.bloomRadius * 1.6, params.bloomRadius, spec.depth), params.bloom * soft);
     ctx.drawImage(body, 0, 0);

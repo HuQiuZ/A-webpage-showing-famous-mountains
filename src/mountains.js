@@ -32,6 +32,7 @@
       ridgeFreq: 3.0,
       sharpness: 1.0,
       fatten: 0.8,
+      steepness: 1.5,
       massif: 1,
       inkFar: 0.20, inkNear: 0.96, inkCurve: 1.05, inkFloor: 0.05,
       dai: 0.5,
@@ -47,6 +48,8 @@
   /** 每一层山的规格：由参数与随机源共同决定。 */
   function makeSpecs(params, random, W, H) {
     var specs = [];
+    // 竖屏时按“世界宽度”折算横向频率：看到的是横幅山水的一段，山峰才不会被挤成石林
+    var squeeze = W / Math.max(W, H * 1.45);
     for (var k = 0; k < params.layers; k++) {
       var d = params.layers > 1 ? k / (params.layers - 1) : 1;
       specs.push({
@@ -54,9 +57,9 @@
         depth: d,
         baseY: H * three(d, params.baseFar, params.baseMid, params.baseNear),
         amp: H * three(d, params.ampFar, params.ampMid, params.ampNear) * range(random, 0.88, 1.12),
-        freq: lerp(params.freqFar, params.freqNear, d) * range(random, 0.92, 1.08),
+        freq: lerp(params.freqFar, params.freqNear, d) * range(random, 0.92, 1.08) * squeeze,
         ridgeFreq: params.ridgeFreq * range(random, 0.85, 1.2),
-        macroFreq: range(random, 1.6, 2.6),
+        macroFreq: range(random, 1.6, 2.6) * squeeze,
         offX: range(random, 0, 4096),
         offY: range(random, 0, 4096),
         offM: range(random, 0, 4096),
@@ -125,6 +128,11 @@
       var raw = Float32Array.from(ys);
       for (i = 2; i < count - 2; i++) ys[i] = (raw[i - 2] + 4 * raw[i - 1] + 6 * raw[i] + 4 * raw[i + 1] + raw[i + 2]) / 16;
     }
+
+    // 限坡：山峰最陡处的斜率不超过 steepness。细高的针尖峰会被削成浑厚的峰，任何名字都不会出针
+    var maxDy = params.steepness * step, j;
+    for (j = 1; j < count; j++) if (ys[j] < ys[j - 1] - maxDy) ys[j] = ys[j - 1] - maxDy;
+    for (j = count - 2; j >= 0; j--) if (ys[j] < ys[j + 1] - maxDy) ys[j] = ys[j + 1] - maxDy;
     for (i = 0; i < count; i++) if (ys[i] < yMin) yMin = ys[i];
     return { step: step, count: count, ys: ys, yMin: yMin };
   }

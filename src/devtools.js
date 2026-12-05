@@ -16,13 +16,14 @@
   }
 
   function styleCells() {
+    var p = MY.scene.presets;
     return [
-      { label: 'S1 基准', seed: NAMES[0], params: {} },
-      { label: 'S2 锐峰浓墨', seed: NAMES[0], params: { sharpness: 2.1, inkNear: 0.92, strokes: 1.4, moss: 1.3 } },
-      { label: 'S3 淡墨平远', seed: NAMES[0], params: { sharpness: 1.0, inkFar: 0.14, inkNear: 0.66, strokes: 0.6, massif: 0.45 } },
+      { label: 'S1 ' + p.A.label, seed: NAMES[0], params: p.A },
+      { label: 'S2 ' + p.B.label, seed: NAMES[0], params: p.B },
+      { label: 'S3 ' + p.C.label, seed: NAMES[0], params: p.C },
       { label: 'S4 无皴无苔', seed: NAMES[0], params: { strokes: 0, moss: 0 } },
       { label: 'S5 无墨晕', seed: NAMES[0], params: { bloom: 0 } },
-      { label: 'S6 六层', seed: NAMES[0], params: { layers: 6, inkFar: 0.14 } }
+      { label: 'S6 六层', seed: NAMES[0], params: { layers: 6, inkFar: 0.16 } }
     ];
   }
 
@@ -74,16 +75,24 @@
         return x.getImageData(0, 0, W, H).data;
       }
       function compare(a, b) {
-        var notable = 0, any = 0, i, d;
+        var notable = 0, any = 0, max = 0, i, d;
         for (i = 0; i < a.length; i += 4) {
           d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
           if (d > 0) any++;
+          if (d > max) max = d;
           if (d > 24) notable++;
         }
-        return { notableRatio: +(notable / (a.length / 4)).toFixed(4), anyMismatch: any };
+        return { notableRatio: +(notable / (a.length / 4)).toFixed(4), anyMismatch: any, maxDiff: max };
       }
       var a1 = render(nameA), a2 = render(nameA), b = render(nameB);
-      return { size: [W, H], sameName: compare(a1, a2), diffName: compare(a1, b) };
+      var same = compare(a1, a2), diff = compare(a1, b);
+      return {
+        size: [W, H],
+        sameName: same,
+        diffName: diff,
+        // 显卡做抗锯齿与渐变时有舍入抖动：同名两次渲染允许极少数像素相差几级，算法层逐点相同由 Node 测试保证
+        pass: same.anyMismatch <= 10 && same.maxDiff <= 4 && diff.notableRatio > 0.15
+      };
     },
 
     /** 基准：同步画若干帧，量脚本侧每帧耗时。不含浏览器合成与显示的时间。 */

@@ -31,8 +31,8 @@
     /** 三组候选风格，供 ?preset=A|B|C 切换；参数含义见 mountains.defaults。 */
     presets: {
       A: { label: '基准' },
-      B: { label: '锐峰浓墨', sharpness: 2.1, inkNear: 0.92, strokes: 1.4, moss: 1.3 },
-      C: { label: '淡墨平远', sharpness: 1.0, inkFar: 0.14, inkNear: 0.66, strokes: 0.6, massif: 0.45 }
+      B: { label: '淡墨平远', sharpness: 0.85, inkFar: 0.16, inkNear: 0.74, massif: 1.5, ampMid: 0.46, strokes: 0.7, trees: 0.8 },
+      C: { label: '浓墨高远', sharpness: 1.15, inkFar: 0.26, inkNear: 1.0, ampMid: 0.62, ampNear: 0.46, strokes: 1.3, moss: 1.3, trees: 1.2, drybrush: 0.26 }
     },
 
     defaults: function () {

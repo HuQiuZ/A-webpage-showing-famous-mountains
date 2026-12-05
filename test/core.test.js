@@ -128,5 +128,15 @@ test('远山淡、近坡浓', () => {
   const specs = mountains.makeSpecs(mountains.defaults(), rng.mulberry32(5), W, H);
   for (let k = 1; k < specs.length; k++) assert.ok(specs[k].inkTop > specs[k - 1].inkTop);
 });
+test('任何名字都不出针尖：山脊最陡处的斜率不超过上限', () => {
+  const limit = mountains.defaults().steepness;
+  for (const name of ['云鹤', '松雪', '墨印', '山月', '听泉', '汀兰', '知远', '小雨']) {
+    profilesFor(name).forEach(pa => {
+      let steepest = 0;
+      for (let i = 1; i < pa.ys.length; i++) steepest = Math.max(steepest, Math.abs(pa.ys[i] - pa.ys[i - 1]) / pa.step);
+      assert.ok(steepest <= limit + 1e-4, '「' + name + '」最陡斜率 ' + steepest.toFixed(3));
+    });
+  }
+});
 
 console.log('\n全部通过：' + passed + ' 项');
